@@ -23,9 +23,10 @@ ECS Fargate across two Availability Zones, RDS PostgreSQL Multi-AZ, ElastiCache 
 
 #### [aws-hub-spoke-network-lab](https://github.com/pimentafonso/aws-hub-spoke-network-lab): connect isolated workloads, shared services and an on-premises site
 
-Transit Gateway segmentation, centralised egress, a site-to-site VPN with BGP, and PrivateLink across overlapping IP ranges, all in Terraform. Every session runs a 19-path connectivity test and uses VPC Flow Logs to confirm each block happened where the design says it should.
+Transit Gateway segmentation, centralised egress, a site-to-site VPN with BGP, PrivateLink across overlapping IP ranges, and hybrid DNS with Route 53 Resolver endpoints, all in Terraform. Every session runs a 26-path connectivity test and uses VPC Flow Logs to confirm each block happened where the design says it should.
 
-- **12 measured VPN failovers.** I traced a 47 s failback to a BGP retry timer, and one setting brought it under **1 s**.
+- **15 measured VPN failovers.** I traced a 47 s failback to a BGP retry timer, and one setting cut it to **1–5 s**.
+- **Least privilege that still works.** The cleanup Lambda reported a Resolver endpoint as deleted while it kept billing. CloudTrail showed that Route 53 Resolver deletes the endpoint's network interfaces using the caller's own permissions. I fixed it with a permission that applies only when an AWS service makes the call on the Lambda's behalf.
 - **A tested safety net.** A Lambda reaper cleared a forgotten lab (all 29 billable resources) in one scheduled run, **15.8 min** after it expired.
 - **$1.03** billed for the whole of November.
 
@@ -39,7 +40,7 @@ An HTTP API with idempotency keys, DynamoDB Streams as an outbox, an EventBridge
 
 ---
 
-**Currently building:** hybrid DNS for the network lab (Route 53 Resolver endpoints); next is a multi-account landing zone.
+**Next:** a multi-account landing zone (AWS Organizations, SCP guardrails, centralised logging and security).
 
 **Tools:** AWS · Terraform · CloudFormation · GitHub Actions · Python · Node.js · PostgreSQL · DynamoDB · Docker · k6
 
